@@ -1,6 +1,6 @@
 # Mika 路线图
 
-原则:**先把事办好,再求快,再扩能力**。按根因归类修机制,不为单个案例打补丁。现在的结构见 [`architecture.md`](architecture.md)。
+原则:**先把事办好,再求快,再扩能力**。按根因归类修机制,不为单个案例打补丁。现在的结构见 [`architecture.md`](architecture.md)。方向与 2027 年规划见 [`blueprint-2027.md`](blueprint-2027.md)。
 
 ## 已完成
 

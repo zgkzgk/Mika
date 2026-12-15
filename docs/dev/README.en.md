@@ -12,6 +12,7 @@ Apart from the knowledge format, the developer docs are in Chinese for now.
 | --- | --- |
 | [architecture.md](architecture.md) | The overall structure as the code stands, with class names and file paths: main loop, tools, phone control, browser, sandbox, computer access, knowledge and skills |
 | [roadmap.md](roadmap.md) | Done, next, known issues and deferred items |
+| [blueprint-2027.md](blueprint-2027.md) | Evolution blueprint and 2027 development plan (Chinese): vision, architecture evolution, workstreams, quarterly versions and release gates |
 
 ## Writing knowledge and skills
 
