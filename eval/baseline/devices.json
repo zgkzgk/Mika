@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "build": "annotations-off",
+  "notes": "基线 B:同一构建、核查标注关闭(-e evalAnnotations off),两个池都跑完。序列号在采集前填;没有真机时保持空字符串。",
+  "devices": [
+    {"id": "baseline-1", "serial": "", "model": "", "android": "", "note": "固定设备 1"},
+    {"id": "baseline-2", "serial": "", "model": "", "android": "", "note": "固定设备 2"},
+    {"id": "baseline-3", "serial": "", "model": "", "android": "", "note": "固定设备 3"},
+    {"id": "baseline-4", "serial": "", "model": "", "android": "", "note": "固定设备 4"},
+    {"id": "baseline-5", "serial": "", "model": "", "android": "", "note": "固定设备 5"},
+    {"id": "baseline-6", "serial": "", "model": "", "android": "", "note": "固定设备 6"}
+  ]
+}

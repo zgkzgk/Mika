@@ -64,6 +64,9 @@ data class RunMetrics(
     /** 办成了:报了成功(含没能核实的),交出回答后也没判成只办了一部分或办不到。 */
     val succeeded: Boolean get() = outcome in SUCCESS && judged !in NOT_DONE
 
+    /** 没有正常收尾:异常中断、取消,或记录里一直没有结束事件。 */
+    val interrupted: Boolean get() = !ended || outcome == "cancelled" || outcome == "error"
+
     /**
      * 按事件顺序累计;[build] 随时可调。运行记录的写线程用它边写边算,不必在收尾时重读整份记录。
      * 只留每个工具结果的几项数字,不留原文。
@@ -204,6 +207,7 @@ data class RunMetrics(
 data class RunStats(
     val runs: Int,
     val succeeded: Int,
+    val interrupted: Int,
     val medianTotalMs: Long,
     val medianFirstFeedbackMs: Long?,
     val avgModelCalls: Double,
@@ -216,10 +220,14 @@ data class RunStats(
 ) {
     val successRate: Double get() = if (runs == 0) 0.0 else succeeded.toDouble() / runs
 
+    /** 中断率:没有正常收尾的运行占全部的比例。 */
+    val interruptionRate: Double get() = if (runs == 0) 0.0 else interrupted.toDouble() / runs
+
     companion object {
         fun of(runs: List<RunMetrics>): RunStats = RunStats(
             runs = runs.size,
             succeeded = runs.count { it.succeeded },
+            interrupted = runs.count { it.interrupted },
             medianTotalMs = median(runs.map { it.totalMs }) ?: 0,
             medianFirstFeedbackMs = median(runs.mapNotNull { it.firstFeedbackMs }),
             avgModelCalls = if (runs.isEmpty()) 0.0 else runs.sumOf { it.modelCalls }.toDouble() / runs.size,
@@ -238,5 +246,23 @@ data class RunStats(
             val m = s.size / 2
             return if (s.size % 2 == 1) s[m] else (s[m - 1] + s[m]) / 2
         }
+
+        /** 只算落在 [window] 里的运行(开始时刻从 [nowMs] 往回数)。 */
+        fun ofWindow(runs: List<RunMetrics>, window: MetricsWindow, nowMs: Long): RunStats =
+            of(runs.filter { window.contains(it, nowMs) })
     }
+}
+
+/** 质量面板的时间窗:最近 24 小时 / 7 天 / 30 天 / 90 天。 */
+enum class MetricsWindow(val hours: Long) {
+    Hours24(24),
+    Days7(7 * 24),
+    Days30(30 * 24),
+    Days90(90 * 24),
+    ;
+
+    fun since(nowMs: Long): Long = nowMs - hours * 3_600_000L
+
+    /** 开始时刻没记下(旧记录)或不在窗口里的不算。 */
+    fun contains(m: RunMetrics, nowMs: Long): Boolean = m.startedAtMs > 0 && m.startedAtMs in since(nowMs)..nowMs
 }

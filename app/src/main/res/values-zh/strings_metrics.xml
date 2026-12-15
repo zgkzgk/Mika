@@ -59,4 +59,16 @@
     <plurals name="chat_steps_n">
         <item quantity="other">%1$d 步</item>
     </plurals>
+    <string name="metrics_interruption_rate">中断率</string>
+    <string name="metrics_range_24h">24 小时</string>
+    <string name="metrics_range_7d">7 天</string>
+    <string name="metrics_range_30d">30 天</string>
+    <string name="metrics_range_90d">90 天</string>
+    <string name="metrics_redacted_export">复制脱敏包</string>
+    <string name="metrics_baseline">基线 B</string>
+    <string name="metrics_baseline_none">基线 B 尚未采集。</string>
+    <string name="metrics_baseline_version">版本</string>
+    <string name="metrics_baseline_tune">调优池成功率</string>
+    <string name="metrics_baseline_holdout">保留池成功率</string>
+    <string name="metrics_baseline_cost">花费</string>
 </resources>

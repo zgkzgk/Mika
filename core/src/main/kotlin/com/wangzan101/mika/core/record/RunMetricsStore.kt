@@ -36,6 +36,13 @@ class RunMetricsStore(private val file: File, private val keep: Int = DEFAULT_KE
     /** 最近 [n] 份(旧的在前);[n] 为 null 时全部。 */
     fun recent(n: Int?): List<RunMetrics> = all().let { if (n == null) it else it.takeLast(n) }
 
+    /** 给质量面板导出的脱敏包:按时间窗取,只含指标,不含目标原话与运行编号。 */
+    fun redacted(window: MetricsWindow, nowMs: Long = System.currentTimeMillis()): String =
+        RunMetricsExport.json(all(), window, nowMs)
+
+    /** 基线 B;没采集过时为 null(见 [BaselineB])。 */
+    fun baseline(): BaselineB? = BaselineB.load(File(file.parentFile, BaselineB.FILE_NAME))
+
     /** 记一份;同一次运行已有的换掉。 */
     fun append(m: RunMetrics) = synchronized(LOCK) {
         write(read().filter { m.runId.isEmpty() || it.runId != m.runId } + m)

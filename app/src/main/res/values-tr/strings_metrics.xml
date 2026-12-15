@@ -59,4 +59,16 @@
     <plurals name="chat_steps_n">
         <item quantity="other">%1$d adım</item>
     </plurals>
+    <string name="metrics_interruption_rate">Kesinti oranı</string>
+    <string name="metrics_range_24h">24 saat</string>
+    <string name="metrics_range_7d">7 gün</string>
+    <string name="metrics_range_30d">30 gün</string>
+    <string name="metrics_range_90d">90 gün</string>
+    <string name="metrics_redacted_export">Anonimleştirilmiş kopyayı kopyala</string>
+    <string name="metrics_baseline">Temel B</string>
+    <string name="metrics_baseline_none">Temel B henüz toplanmadı.</string>
+    <string name="metrics_baseline_version">Sürüm</string>
+    <string name="metrics_baseline_tune">Ayar havuzu başarısı</string>
+    <string name="metrics_baseline_holdout">Koruma havuzu başarısı</string>
+    <string name="metrics_baseline_cost">Maliyet</string>
 </resources>

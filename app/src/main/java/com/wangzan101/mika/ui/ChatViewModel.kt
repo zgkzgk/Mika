@@ -178,6 +178,10 @@ sealed interface ExchangeStatus {
             verified || !reviewed -> null
             else -> note?.let { tr(R.string.chat_unverified_because, it) } ?: tr(R.string.chat_unverified)
         }
+
+        /** 回答里数字、金额、日期、引文的标注(见 AnswerMarks);没核对过时整条算未核实。 */
+        val marks: com.wangzan101.mika.core.verify.AnswerAnnotations get() =
+            com.wangzan101.mika.core.verify.AnswerMarks.of(answer, unconfirmed, reviewed, verified)
     }
     data class Failed(val reason: String) : ExchangeStatus
     /**

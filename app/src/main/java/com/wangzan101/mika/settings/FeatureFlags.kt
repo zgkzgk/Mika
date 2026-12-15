@@ -137,6 +137,16 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         prefs.edit().putBoolean(MUTE_TARGET, on).commit()
     }
 
+    /**
+     * 核查标注档:默认开。开着时最终回答照常核对,但不再退回重答;
+     * 回答里的数字、金额、日期和引文由界面标成「已核实 / 有 N 处对不上 / 未核实」。
+     */
+    fun verifyAnnotations(): Boolean = prefs.getBoolean(VERIFY_ANNOTATIONS, true)
+
+    fun setVerifyAnnotations(on: Boolean) {
+        prefs.edit().putBoolean(VERIFY_ANNOTATIONS, on).commit()
+    }
+
     /** 在 App 里操作的节奏:快、标准(默认)、像人(见 [OperatingPace])。 */
     fun operatingPace(): OperatingPace = OperatingPace.parse(prefs.getString(OPERATING_PACE, null)) ?: OperatingPace.DEFAULT
 
@@ -467,6 +477,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val KEEP_SCREEN_ON = "keep_screen_on"
         private const val SHOW_TASK_COST = "show_task_cost"
         private const val MUTE_TARGET = "mute_target"
+        private const val VERIFY_ANNOTATIONS = "verify_annotations"
         private const val OPERATING_PACE = "operating_pace"
         private const val APP_PACE_OVERRIDES = "app_pace_overrides"
         private const val AUTO_ARCHIVE_DAYS = "auto_archive_days"

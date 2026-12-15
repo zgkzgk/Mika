@@ -93,4 +93,6 @@
     <string name="timeline_step_limit_value">%1$d / %2$d</string>
     <string name="timeline_token_budget">Token 預算</string>
     <string name="timeline_token_budget_value">%1$s / %2$s</string>
+    <string name="timeline_mark_verified">已核實 %1$d 處</string>
+    <string name="timeline_mark_mismatch">有 %1$d 處對不上</string>
 </resources>

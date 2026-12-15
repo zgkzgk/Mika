@@ -26,7 +26,15 @@ class PhoneServices(context: Context) {
     val smsLogin by lazy { com.wangzan101.mika.cap.phone.sms.SmsLoginRuntime(app) }
 
     /** 配对、经 adbd 起助手、看门狗。 */
-    val shellManager = BuiltinShellManager(app, hub) { recoverySettings.consent.value }
+    val shellManager = BuiltinShellManager(app, hub) {
+        val consent = recoverySettings.consent.value
+        // 恢复熔断暂停期间不自动开无线调试(见 RecoveryCircuit);其余授权照旧
+        if (com.wangzan101.mika.task.RecoveryCircuit().paused(recoverySettings.circuitState())) {
+            consent.copy(declined = consent.declined + com.wangzan101.mika.core.shell.RecoveryCapability.AutoWirelessDebugging)
+        } else {
+            consent
+        }
+    }
 
     /** 内置助手本身(状态、配对、重试、解除配对)。 */
     val shellControl: BuiltinShellControl get() = shellManager.engine

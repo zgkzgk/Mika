@@ -1,7 +1,11 @@
 package com.wangzan101.mika.task
 
+import android.app.ActivityManager
+import android.content.Context
+import android.os.Build
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.settings.RecoverySettings
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.core.agent.StopSummary
 import com.wangzan101.mika.core.agent.Turn
@@ -27,6 +31,67 @@ interface TriggerOutcomes {
     fun interrupted(key: String, reason: String)
     fun delivered(key: String)
     fun actionFailed(key: String, reason: String)
+}
+
+/**
+ * 恢复熔断:10 分钟内连续 3 次异常重启后暂停自动拉起(助手拉起、无障碍修复、自动开无线调试),
+ * 界面说明原因并给手动恢复入口;暂停从最后一次异常退出起算 10 分钟。
+ *
+ * 「异常」是进程崩溃、ANR、被系统杀掉这类,不是用户自己划掉或点完全退出。判断只用进程退出记录里的时刻,
+ * 纯函数,便于单测;存下来的「已看过哪次退出」防止同一批记录在每次启动时重复计数。
+ */
+class RecoveryCircuit(
+    private val now: () -> Long = System::currentTimeMillis,
+    private val windowMs: Long = WINDOW_MS,
+    private val limit: Int = LIMIT,
+) {
+    data class State(
+        val abnormalAtMs: List<Long> = emptyList(),
+        val pausedUntilMs: Long = 0L,
+        val lastSeenExitMs: Long = 0L,
+    )
+
+    /** 记一次异常退出;同一时刻或更早的重复记录不算。 */
+    fun onAbnormalExit(state: State, atMs: Long = now()): State {
+        if (atMs <= state.lastSeenExitMs) return state
+        val recent = (state.abnormalAtMs + atMs).filter { it > atMs - windowMs }.distinct().sorted().takeLast(16)
+        val pausedUntil = if (recent.size >= limit) maxOf(state.pausedUntilMs, atMs + windowMs) else state.pausedUntilMs
+        return State(recent, pausedUntil, atMs)
+    }
+
+    fun paused(state: State, atMs: Long = now()): Boolean = atMs < state.pausedUntilMs
+
+    fun remainingMs(state: State, atMs: Long = now()): Long = (state.pausedUntilMs - atMs).coerceAtLeast(0)
+
+    /** 用户手动恢复:清掉暂停和计数,下一次异常退出重新开始数。 */
+    fun resume(state: State): State = State(lastSeenExitMs = state.lastSeenExitMs)
+
+    companion object {
+        const val WINDOW_MS = 10 * 60_000L
+        const val LIMIT = 3
+
+        /** 读系统记的进程退出记录,把异常退出记进 [settings](安卓 11 起有这份记录;更早的系统不做判断)。 */
+        fun observe(context: Context, settings: RecoverySettings, circuit: RecoveryCircuit = RecoveryCircuit()) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+            val manager = context.getSystemService(ActivityManager::class.java) ?: return
+            val exits = runCatching { manager.getHistoricalProcessExitReasons(context.packageName, 0, 10) }.getOrDefault(emptyList())
+            var state = settings.circuitState()
+            exits.asSequence()
+                .filter { it.reason in ABNORMAL_EXITS }
+                .map { it.timestamp }
+                .sorted()
+                .forEach { state = circuit.onAbnormalExit(state, it) }
+            settings.saveCircuit(state)
+        }
+
+        /**
+         * 崩溃、ANR、被系统杀掉、初始化失败、资源超限、依赖进程死掉、其他非用户主动退出。
+         * 数值是 ApplicationExitInfo 的 REASON_*(内联常量,安卓 11 以下不会加载这个类):
+         * 2 SIGNALED, 3 LOW_MEMORY, 4 CRASH, 5 CRASH_NATIVE, 6 ANR, 7 INITIALIZATION_FAILURE,
+         * 9 EXCESSIVE_RESOURCE_USAGE, 12 DEPENDENCY_DIED, 13 OTHER。
+         */
+        private val ABNORMAL_EXITS = setOf(2, 3, 4, 5, 6, 7, 9, 12, 13)
+    }
 }
 
 /**

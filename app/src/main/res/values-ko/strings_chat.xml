@@ -313,4 +313,10 @@
     <string name="plus_skills_empty">아직 개인 스킬이 없습니다. 완료한 작업에서 Mika가 배운 스킬이 여기에 표시됩니다.</string>
     <string name="plus_clipboard_empty">클립보드에 붙여넣을 텍스트가 없습니다</string>
     <string name="plus_skill_directive">"%1$s" 스킬 사용:</string>
+    <string name="answer_mark_summary_verified">%1$d개 확인됨</string>
+    <string name="answer_mark_summary_mismatch">%1$d개 불일치</string>
+    <string name="answer_mark_summary_unverified">미확인</string>
+    <string name="answer_mark_verified">확인됨</string>
+    <string name="answer_mark_mismatch">불일치</string>
+    <string name="answer_mark_unverified">미확인</string>
 </resources>

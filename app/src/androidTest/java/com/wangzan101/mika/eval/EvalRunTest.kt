@@ -55,7 +55,7 @@ import com.wangzan101.mika.core.cap.phone.OperatingPace
  *
  * `-e evalRun <名字> [-e evalSet <assets 目录或 id 前缀>] [-e evalPriceIn <每百万输入 token 单价> -e evalPriceOut <输出单价>
  *  [-e evalPriceCached <缓存单价>]] [-e evalOnTakeover cancel|wait] [-e evalAllowIrreversible true] [-e evalFlags none|<键=on,…>]
- *  [-e evalChannel web|app] [-e evalSplit tune|holdout]`
+ *  [-e evalChannel web|app] [-e evalSplit tune|holdout] [-e evalAnnotations on|off]`
  *
  * 题目来自测试包 assets 的类别目录(仓库 eval/tasks/<类别>/)、网页题目录 web 与冒烟题目录 eval-smoke;不传 evalSet 时跑除冒烟题以外的全部。
  * evalSplit 给了只跑这一池的题(按题目的 partition;不传跑全部)。holdout 池的结果只用于发版决定,不拿来调提示词和知识。
@@ -83,11 +83,13 @@ class EvalRunTest {
     private val args: Bundle = InstrumentationRegistry.getArguments()
 
     private var savedFlags: SpeedFlags? = null
+    private var savedAnnotations: Boolean? = null
 
     @After
     fun tearDown() {
         testTasks.evalHooks.reset()
         savedFlags?.let { FeatureFlags.get(context).setSpeed(it) }
+        savedAnnotations?.let { FeatureFlags.get(context).setVerifyAnnotations(it) }
     }
 
     @Test
@@ -111,6 +113,9 @@ class EvalRunTest {
         val featureFlags = FeatureFlags.get(context)
         savedFlags = featureFlags.speedFlags()
         featureFlags.setSpeed(flags)
+        // 基线 B 用同一构建关掉核查标注(-e evalAnnotations off);不传按产品默认(开)
+        savedAnnotations = featureFlags.verifyAnnotations()
+        featureFlags.setVerifyAnnotations(args.getString("evalAnnotations") != "off")
 
         // 学技能、记忆的状态:默认清空,第③轮(带着②学到的技能跑)传 keepState=true 保留
         if (args.getString("keepState") != "true") MemoryRuntime.of(context).wipeAll()

@@ -113,4 +113,6 @@
     <string name="timeline_running">قيد التشغيل</string>
     <string name="timeline_token_budget">ميزانية Token</string>
     <string name="timeline_token_budget_value">%1$s / %2$s</string>
+    <string name="timeline_mark_verified">تم التحقق من %1$d</string>
+    <string name="timeline_mark_mismatch">%1$d غير متطابق</string>
 </resources>

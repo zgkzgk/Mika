@@ -1245,6 +1245,7 @@ class TaskRun(
             val (chainModels, fallbackProviderIds) = if (env.modelFactory === TaskEnvironment.defaultModelFactory)
                 chainStore.mainFallbackChain(session) else (emptyList<ChatModel>() to emptyList<String?>())
             val chainProviderIds = listOf(chainStore.mainProviderId()) + fallbackProviderIds
+            val annotateAnswers = FeatureFlags.get(service).verifyAnnotations()
             val agent = AgentLoop(
                 model, tools,
                 basePrompt,
@@ -1267,7 +1268,9 @@ class TaskRun(
                     )
                 },
                 maxSteps = env.evalHooks.maxSteps ?: runSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
-                reviewFinalAnswer = false,
+                // 核查标注档默认开:照常核对、回答不阻断,界面按没对上的几处标注;关掉时只整理来源(见 AgentLoop)
+                reviewFinalAnswer = annotateAnswers,
+                annotateAnswers = annotateAnswers,
                 inputTimeoutMs = TaskService.INPUT_TIMEOUT_MS,
                 // 询问 / 自主:询问时只有花钱的一步先问(有确认关卡和 request_confirmation);自主时连付款也不问。
                 // 开工时询问、中途换成自主的,下一步起不再问;开工时自主的,换成询问留给下一个任务

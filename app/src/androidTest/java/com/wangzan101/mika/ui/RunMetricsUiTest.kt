@@ -45,7 +45,7 @@ class RunMetricsUiTest {
         compose.onNodeWithText(RunMetricsCopy.STATS_TITLE).assertIsDisplayed()
         compose.onNodeWithText("50%（1/2）").assertExists()
         compose.onNodeWithText("20 秒").assertExists()
-        compose.onNodeWithTag("run-stats-range-100").performClick()
+        compose.onNodeWithTag("run-stats-range-720").performClick()
         assertEquals(2, range)
         compose.onNodeWithTag("run-stats-copy").performScrollTo().performClick()
         assertEquals(1, copied)

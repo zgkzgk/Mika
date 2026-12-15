@@ -66,4 +66,16 @@
         <item quantity="one">%1$d مرحله</item>
         <item quantity="other">%1$d مرحله</item>
     </plurals>
+    <string name="metrics_interruption_rate">نرخ وقفه</string>
+    <string name="metrics_range_24h">۲۴ ساعت</string>
+    <string name="metrics_range_7d">۷ روز</string>
+    <string name="metrics_range_30d">۳۰ روز</string>
+    <string name="metrics_range_90d">۹۰ روز</string>
+    <string name="metrics_redacted_export">کپی نسخه پاک‌سازی‌شده</string>
+    <string name="metrics_baseline">خط پایه B</string>
+    <string name="metrics_baseline_none">خط پایه B هنوز جمع‌آوری نشده است.</string>
+    <string name="metrics_baseline_version">نسخه</string>
+    <string name="metrics_baseline_tune">موفقیت مجموعه تنظیم</string>
+    <string name="metrics_baseline_holdout">موفقیت مجموعه نگهداری</string>
+    <string name="metrics_baseline_cost">هزینه</string>
 </resources>

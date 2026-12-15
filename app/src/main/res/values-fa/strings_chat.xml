@@ -327,4 +327,10 @@
     <string name="plus_skills_empty">هنوز مهارت شخصی نداری. مهارت‌هایی که Mika از کارهای انجام‌شده یاد می‌گیرد اینجا نمایش داده می‌شوند.</string>
     <string name="plus_clipboard_empty">متنی برای چسباندن از تخته‌شمار نیست</string>
     <string name="plus_skill_directive">از مهارت «%1$s» استفاده کن: </string>
+    <string name="answer_mark_summary_verified">%1$d بررسی‌شده</string>
+    <string name="answer_mark_summary_mismatch">%1$d نامطابق</string>
+    <string name="answer_mark_summary_unverified">بررسی‌نشده</string>
+    <string name="answer_mark_verified">بررسی‌شده</string>
+    <string name="answer_mark_mismatch">نامطابق</string>
+    <string name="answer_mark_unverified">بررسی‌نشده</string>
 </resources>

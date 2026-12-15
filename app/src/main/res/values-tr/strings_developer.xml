@@ -29,4 +29,6 @@
     <string name="dev_screen_tables_sub">Bir ekran ilk okunduğunda tekrarlanan alanları tablo sütunu olarak gönderir. Öğe referansları ve tam ağaç korunur.</string>
     <string name="dev_device_files">Cihaz dosyalarını içe aktar</string>
     <string name="dev_device_files_sub">Mika\'nın paylaşılan cihaz depolamasından çalışma alanına dosya kopyalamasına izin verin. Değişiklikler yeni görevlere uygulanır.</string>
+    <string name="dev_verify_annotations">Doğrulama işaretleri</string>
+    <string name="dev_verify_annotations_sub">Yanıtlardaki sayıları, tutarları, tarihleri ve alıntıları doğrulandı, uyuşmuyor veya doğrulanmadı olarak işaretler; yanıtlar asla engellenmez.</string>
 </resources>

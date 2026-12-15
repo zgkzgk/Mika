@@ -341,4 +341,10 @@
     <string name="plus_skills_empty">Aún no hay habilidades personales. Las que Mika aprenda de tareas completadas aparecerán aquí.</string>
     <string name="plus_clipboard_empty">No hay texto que pegar del portapapeles</string>
     <string name="plus_skill_directive">Usar la habilidad «%1$s»: </string>
+    <string name="answer_mark_summary_verified">%1$d verificados</string>
+    <string name="answer_mark_summary_mismatch">%1$d no coinciden</string>
+    <string name="answer_mark_summary_unverified">Sin verificar</string>
+    <string name="answer_mark_verified">verificado</string>
+    <string name="answer_mark_mismatch">no coincide</string>
+    <string name="answer_mark_unverified">sin verificar</string>
 </resources>

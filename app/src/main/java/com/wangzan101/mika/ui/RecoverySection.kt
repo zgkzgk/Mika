@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -32,6 +33,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.ListRow
+import com.wangzan101.mika.ui.components.ButtonSize
+import com.wangzan101.mika.ui.components.MikaButton
+import com.wangzan101.mika.task.RecoveryCircuit
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.components.MikaSwitch
@@ -134,6 +138,14 @@ fun RecoverySwitches() {
     val lastRestore by settings.lastRestore.collectAsState()
     val repaired by phone.recovery.accessibilityRepair.last.collectAsState()
     val autoOnBlocked by phone.shellManager.wirelessAutoOn.blocked.collectAsState()
+    val circuit by settings.circuit.collectAsState()
+    // 暂停到期后卡片要自己消失,所以每 30 秒重看一眼
+    val circuitPaused by produceState(RecoveryCircuit().paused(circuit), circuit) {
+        while (true) {
+            value = RecoveryCircuit().paused(settings.circuitState())
+            kotlinx.coroutines.delay(30_000)
+        }
+    }
     var busy by remember { mutableStateOf<RecoveryCapability?>(null) }
     var message by remember { mutableStateOf<Pair<RecoveryCapability, String>?>(null) }
     val notes = RecoveryCapability.entries.mapNotNull { cap ->
@@ -156,6 +168,8 @@ fun RecoverySwitches() {
                 busy = null
             }
         },
+        pausedUntilMs = if (circuitPaused) circuit.pausedUntilMs else 0L,
+        onResumeCircuit = { settings.saveCircuit(RecoveryCircuit().resume(circuit)) },
     )
 }
 
@@ -174,7 +188,19 @@ fun RecoverySection(
     onToggle: (RecoveryCapability, Boolean) -> Unit,
     restartNote: String? = null,
     autoOnNote: String? = null,
+    /** 恢复熔断暂停到什么时候(毫秒时间戳);0 表示没暂停。 */
+    pausedUntilMs: Long = 0L,
+    /** 用户点「手动恢复」;为 null 时不显示熔断卡片。 */
+    onResumeCircuit: (() -> Unit)? = null,
 ) {
+    if (onResumeCircuit != null && pausedUntilMs > System.currentTimeMillis()) {
+        val minutes = ((pausedUntilMs - System.currentTimeMillis()).coerceAtLeast(0) + 59_999) / 60_000
+        GroupCard {
+            ListRow(null, tr(R.string.rec_circuit_title), tr(R.string.rec_circuit_body, minutes), first = true) {
+                MikaButton(tr(R.string.rec_circuit_resume), onResumeCircuit, Modifier.testTag("recovery-circuit-resume"), size = ButtonSize.Small)
+            }
+        }
+    }
     GroupCard {
         RecoveryCapability.entries.forEachIndexed { i, cap ->
             val copy = RecoveryCopy.switch(cap)

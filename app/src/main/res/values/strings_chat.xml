@@ -327,4 +327,10 @@
     <string name="plus_skills_empty">No personal skills yet. Skills Mika learns from finished tasks appear here.</string>
     <string name="plus_clipboard_empty">Nothing to paste from the clipboard</string>
     <string name="plus_skill_directive">Use the “%1$s” skill: </string>
+    <string name="answer_mark_summary_verified">%1$d verified</string>
+    <string name="answer_mark_summary_mismatch">%1$d don’t match</string>
+    <string name="answer_mark_summary_unverified">Not verified</string>
+    <string name="answer_mark_verified">verified</string>
+    <string name="answer_mark_mismatch">doesn’t match</string>
+    <string name="answer_mark_unverified">not verified</string>
 </resources>

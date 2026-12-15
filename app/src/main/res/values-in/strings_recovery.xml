@@ -21,4 +21,7 @@
     <string name="rec_not_recovered">Gagal menyambung kembali otomatis saat mulai terakhir. Pastikan Anda berada di Wi-Fi tepercaya dengan Proses debug nirkabel aktif, dan Mika akan menyambung.</string>
     <string name="rec_needs_pairing">Hanya bekerja setelah memasangkan Proses debug nirkabel. Pembantu dimulai dengan perintah USB, jadi jalankan lagi perintahnya setelah ponsel dimulai ulang.</string>
     <string name="rec_shizuku_no_wireless">Wireless debugging tidak digunakan saat Shizuku dipilih. Mika tersambung kembali melalui Shizuku begitu Shizuku berjalan.</string>
+    <string name="rec_circuit_title">Pemulihan otomatis dijeda</string>
+    <string name="rec_circuit_body">Mika restart secara tidak normal 3 kali dalam 10 menit, jadi Mika tidak akan meluncurkan dirinya, memperbaiki aksesibilitas, atau menyalakan debug nirkabel selama %1$d menit. Kamu bisa melanjutkan sekarang.</string>
+    <string name="rec_circuit_resume">Lanjutkan sekarang</string>
 </resources>

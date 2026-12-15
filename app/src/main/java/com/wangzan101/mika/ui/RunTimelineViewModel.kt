@@ -196,6 +196,12 @@ class RunTimelineViewModel(
                     rows[e.step] = row.copy(activities = activities)
                 }
                 is RunEvent.Verifier -> tag(verifierTag(e.verdict))
+                // 核查标注:这一步的回答里核对了几处、几处没对上(标注档下回答照常交出)
+                is RunEvent.AnswerCheck -> when {
+                    e.unmatched.isNotEmpty() -> tag(Tag(tr(R.string.timeline_mark_mismatch, e.unmatched.size), TagTone.Warn))
+                    e.claims > 0 -> tag(Tag(tr(R.string.timeline_mark_verified, e.claims), TagTone.Ok))
+                    else -> Unit
+                }
                 is RunEvent.Confirmation -> tag(
                     when (e.decision) {
                         "approved" -> Tag(tr(R.string.tag_approved), TagTone.Ok)

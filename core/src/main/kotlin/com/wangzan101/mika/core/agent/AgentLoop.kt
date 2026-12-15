@@ -189,6 +189,8 @@ class AgentLoop(
     private val userScreens: UserScreenSource? = null,
     /** 评测可保留旧收尾核查；交互产品由执行过程观察结果，收尾只整理来源。 */
     private val reviewFinalAnswer: Boolean = true,
+    /** 核查标注档:开着时照常核对并交回答,不退回重答;没对上的几处由界面逐条标注(见 AnswerMarks)。 */
+    private val annotateAnswers: Boolean = false,
     /** 同一网站、App 里连着做对外动作(发送、提交)时两次之间的间隔;默认不等。 */
     private val outwardPacing: OutwardPacing = OutwardPacing.Off,
     /** 主模型的备援链；[modelChainProviderIds] 与主模型和备援模型平行。 */
@@ -1148,7 +1150,8 @@ class AgentLoop(
                 preview = (_state.value as? TaskState.Running)?.preview)
         }
         val missing = r.unconfirmed
-        if (missing.isNotEmpty() && history != null && !gapsNudged) {
+        // 标注档:回答不被阻断,没对上的几处随回答一起交出并标注;不退回重答
+        if (missing.isNotEmpty() && !annotateAnswers && history != null && !gapsNudged) {
             gapsNudged = true
             TurnPolicy.unconfirmed(r.gaps, r.objections).let { history += ctx.notice(it.source, it.text) }
             return null

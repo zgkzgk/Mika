@@ -7,6 +7,8 @@ import com.wangzan101.mika.core.agent.GoalChecklist
 import com.wangzan101.mika.core.agent.QuoteMessage
 import com.wangzan101.mika.core.agent.AttachedPage
 import com.wangzan101.mika.core.record.RunMetrics
+import com.wangzan101.mika.core.verify.AnswerAnnotation
+import com.wangzan101.mika.core.verify.AnswerAnnotations
 import com.wangzan101.mika.ui.components.DirectionalIcon
 import com.wangzan101.mika.ui.components.GlassSurface
 import com.wangzan101.mika.ui.components.keepsKeyboard
@@ -35,6 +37,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -1530,6 +1534,7 @@ private fun StatusCard(
                         }
                     }
                     MarkdownText(status.answer, AnswerText.copy(color = MikaTheme.colors.ink))
+                    AnswerMarksView(status.marks)
                     OutputRefs(status.answer, conversationId) { item ->
                         val id = conversationId ?: return@OutputRefs
                         scope.launch { if (!AttachFiles.openSent(context, id, item.path)) Toast.makeText(context, AttachCopy.GONE, Toast.LENGTH_SHORT).show() }
@@ -1571,6 +1576,61 @@ private fun StatusCard(
         }
     }
 }
+
+/**
+ * 核查标注:回答里的数字、金额、日期和引文各一枚小标签,先说整条结论(已核实 / 有 N 处对不上 / 未核实),
+ * 再列出标到的几处。没核对过、也没有可核对的值时不显示。
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AnswerMarksView(marks: AnswerAnnotations) {
+    // 聊天、常识这类没核对过的回答不打标(见 AnswerReview);核对过而没能核实的才说「未核实」
+    if (!marks.reviewed) return
+    if (marks.items.isEmpty() && marks.verified) return
+    val c = MikaTheme.colors
+    val summary = when (marks.status) {
+        AnswerAnnotation.Status.Mismatch -> stringResource(R.string.answer_mark_summary_mismatch, marks.mismatches)
+        AnswerAnnotation.Status.Verified -> stringResource(R.string.answer_mark_summary_verified, marks.verifiedCount)
+        AnswerAnnotation.Status.Unverified -> stringResource(R.string.answer_mark_summary_unverified)
+    }
+    val summaryColors = when (marks.status) {
+        AnswerAnnotation.Status.Mismatch -> c.warnSoft to c.warn
+        AnswerAnnotation.Status.Verified -> c.okSoft to c.ok
+        AnswerAnnotation.Status.Unverified -> c.greySoft to c.ink2
+    }
+    FlowRow(
+        Modifier.fillMaxWidth().padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            summary, Modifier.background(summaryColors.first, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 2.dp),
+            style = MikaType.Micro, color = summaryColors.second,
+        )
+        marks.items.take(MAX_ANSWER_MARKS).forEach { mark ->
+            val (bg, fg) = when (mark.status) {
+                AnswerAnnotation.Status.Verified -> c.okSoft to c.ok
+                AnswerAnnotation.Status.Mismatch -> c.warnSoft to c.warn
+                AnswerAnnotation.Status.Unverified -> c.greySoft to c.ink2
+            }
+            val label = when (mark.status) {
+                AnswerAnnotation.Status.Verified -> stringResource(R.string.answer_mark_verified)
+                AnswerAnnotation.Status.Mismatch -> stringResource(R.string.answer_mark_mismatch)
+                AnswerAnnotation.Status.Unverified -> stringResource(R.string.answer_mark_unverified)
+            }
+            Text(
+                "${mark.text} · $label", Modifier.background(bg, RoundedCornerShape(6.dp)).padding(horizontal = 7.dp, vertical = 2.dp),
+                style = MikaType.Micro, color = fg, maxLines = 1,
+            )
+        }
+        if (marks.items.size > MAX_ANSWER_MARKS) {
+            Text("+${marks.items.size - MAX_ANSWER_MARKS}", Modifier.padding(horizontal = 4.dp, vertical = 2.dp), style = MikaType.Micro, color = c.ink3)
+        }
+    }
+}
+
+/** 标注最多摆这么多条,多出来的只写个数,不把回答顶得太长。 */
+private const val MAX_ANSWER_MARKS = 10
 
 /** 操作区里的「朗读/停止」图标;没有配置声音模型时不显示。 */
 @Composable

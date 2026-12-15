@@ -71,6 +71,8 @@ fun DeveloperOptionsScreen(
     deviceFiles: Boolean = false,
     onDeviceFiles: (Boolean) -> Unit = {},
     onDeviceDirectories: (() -> Unit)? = null,
+    verifyAnnotations: Boolean = true,
+    onVerifyAnnotations: (Boolean) -> Unit = {},
 ) {
     PageScaffold(tr(R.string.settings_developer), onBack) {
         GroupLabel(tr(R.string.dev_speed))
@@ -94,6 +96,10 @@ fun DeveloperOptionsScreen(
         }
         GroupLabel(tr(R.string.dev_run_log))
         GroupCard {
+            ListRow(null, tr(R.string.dev_verify_annotations), tr(R.string.dev_verify_annotations_sub), first = true,
+                onClick = { onVerifyAnnotations(!verifyAnnotations) }) {
+                MikaSwitch(verifyAnnotations, onVerifyAnnotations, Modifier.testTag("dev-verify-annotations"))
+            }
             TraceSettingsRows()
             if (onOpenRunStats != null) {
                 ListRow(null, RunMetricsCopy.STATS_TITLE, RunMetricsCopy.STATS_SUBTITLE, onClick = onOpenRunStats) { RowChevron() }

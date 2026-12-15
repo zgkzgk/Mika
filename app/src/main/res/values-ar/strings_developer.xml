@@ -29,4 +29,6 @@
     <string name="dev_screen_tables_sub">عند قراءة الشاشة أول مرة، تُرسل الحقول المتكررة كأعمدة مع الاحتفاظ بمراجع العناصر والشجرة الكاملة.</string>
     <string name="dev_device_files">استيراد ملفات الجهاز</string>
     <string name="dev_device_files_sub">السماح لـ Mika بنسخ الملفات من مساحة التخزين المشتركة على الجهاز إلى مساحة العمل. تسري التغييرات على المهام الجديدة.</string>
+    <string name="dev_verify_annotations">علامات التحقق</string>
+    <string name="dev_verify_annotations_sub">وسم الأرقام والمبالغ والتواريخ والاقتباسات في الإجابات كمتحقَّق منها أو غير متطابقة أو غير متحقَّق منها؛ لا يتم حجب الإجابات.</string>
 </resources>

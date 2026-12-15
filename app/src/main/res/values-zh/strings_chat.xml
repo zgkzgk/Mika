@@ -313,4 +313,10 @@
     <string name="plus_skills_empty">还没有个人技能。Mika 从做成的任务里学会的技能会出现在这里。</string>
     <string name="plus_clipboard_empty">剪贴板里没有可粘贴的文字</string>
     <string name="plus_skill_directive">用「%1$s」技能：</string>
+    <string name="answer_mark_summary_verified">已核实 %1$d 处</string>
+    <string name="answer_mark_summary_mismatch">有 %1$d 处对不上</string>
+    <string name="answer_mark_summary_unverified">未核实</string>
+    <string name="answer_mark_verified">已核实</string>
+    <string name="answer_mark_mismatch">对不上</string>
+    <string name="answer_mark_unverified">未核实</string>
 </resources>

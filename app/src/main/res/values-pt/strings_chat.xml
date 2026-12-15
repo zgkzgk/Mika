@@ -341,4 +341,10 @@
     <string name="plus_skills_empty">Ainda não há habilidades pessoais. As que o Mika aprender com tarefas concluídas aparecerão aqui.</string>
     <string name="plus_clipboard_empty">Nada para colar da área de transferência</string>
     <string name="plus_skill_directive">Usar a habilidade “%1$s”: </string>
+    <string name="answer_mark_summary_verified">%1$d verificados</string>
+    <string name="answer_mark_summary_mismatch">%1$d divergentes</string>
+    <string name="answer_mark_summary_unverified">Não verificado</string>
+    <string name="answer_mark_verified">verificado</string>
+    <string name="answer_mark_mismatch">divergente</string>
+    <string name="answer_mark_unverified">não verificado</string>
 </resources>

@@ -33,6 +33,7 @@ import com.wangzan101.mika.core.shell.ShellCommandRunner
 import com.wangzan101.mika.core.shell.ShellTransport
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.RecoverySettings
+import com.wangzan101.mika.task.RecoveryCircuit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -41,6 +42,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -62,6 +64,8 @@ class BuiltinShellRecovery(
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var started = false
+    /** 恢复熔断:暂停期间不做无障碍修复、不自动动无线调试。 */
+    private val circuit = RecoveryCircuit()
 
     val permissions: RecoveryPermissions by lazy {
         // 助手在运行(不论怎么起的)或配对过,命令就有路可走
@@ -76,7 +80,7 @@ class BuiltinShellRecovery(
         restart = { gap -> if (canWriteSecure()) restartDirectly(gap) else permissions.restartAccessibility(gap) },
         consent = { settings.consent.value },
         direct = ::canWriteSecure,
-        allowed = { !FeatureFlags.get(app).quitRequested() },
+        allowed = { !FeatureFlags.get(app).quitRequested() && !circuit.paused(settings.circuitState()) },
     )
 
     private fun canWriteSecure() =
@@ -126,7 +130,9 @@ class BuiltinShellRecovery(
         if (started) return
         started = true
         val active = FeatureFlags.get(app).quitChanges().map { !it }
-        scope.launch { permissions.applyWhenRunning(control.status, active) }
+        // 熔断暂停期间:不自动补能力(含自动开无线调试),也不自动修无障碍
+        val allowed = combine(active, settings.pausedFlow()) { open, paused -> open && !paused }.distinctUntilChanged()
+        scope.launch { permissions.applyWhenRunning(control.status, allowed) }
         val service = accessibility
         // 启动时看一眼:被强行停止后系统会把服务从列表里拿掉,或者在列表里却迟迟不绑定;记下来给诊断信息
         val initial = service.value
@@ -138,7 +144,7 @@ class BuiltinShellRecovery(
             }
         }
         scope.launch { service.collect { if (it.connected) settings.accessibilitySeen = true } }
-        scope.launch { accessibilityRepair.watch(service, control.status, userUnlocked, active) }
+        scope.launch { accessibilityRepair.watch(service, control.status, userUnlocked, allowed) }
     }
 
     /**
@@ -191,6 +197,8 @@ class BuiltinShellRecovery(
 
     /** 开机后按已生效的「重启后自动恢复」重新打开无线调试并重起助手;不需要动手时返回 null。 */
     suspend fun restoreAfterBoot(): RestoreOutcome? {
+        // 恢复熔断:10 分钟内连续 3 次异常重启后先不动,等用户手动恢复
+        if (circuit.paused(settings.circuitState())) return null
         // 没配对过(助手是电脑经 USB 起的):Mika 自己起不来助手,不去动无线调试;
         // 用 root 启动、Shizuku 模式或 Shizuku 已就绪时,也不去动无线调试
         if (!control.paired || control.rootStart || control.shizukuStart || control.transport == ShellTransport.Shizuku) return null

@@ -375,6 +375,10 @@ class TaskService : Service() {
 
     private fun waitKeyOf(intent: Intent) = intent.getIntExtra(EXTRA_WAIT_KEY, -1).takeIf { it >= 0 }
 
+    /** 恢复熔断是否在暂停期(10 分钟内连续 3 次异常重启)。 */
+    private fun recoveryCircuitPaused(): Boolean =
+        RecoveryCircuit().paused((application as com.wangzan101.mika.MikaApp).phone.recoverySettings.circuitState())
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         lastStartId = startId
         // 系统重交旧启动请求、通知按钮或外部入口都可能在完全退出后到这里:不处理动作,也不让服务驻留
@@ -384,6 +388,13 @@ class TaskService : Service() {
         }
         // 通知按钮带着任务编号,只作用于那个任务(它已结束就不起作用);应用内的按钮作用于显示中的任务
         val run = if (intent?.hasExtra(EXTRA_RUN) == true) intent.getStringExtra(EXTRA_RUN)?.let(center::byKey) else taskState.shownRun
+        // 恢复熔断期间不自动拉起定时任务和工作流(用户自己点开始的不受影响)
+        val action = intent?.action
+        if (action != null && action in AUTO_START_ACTIONS && recoveryCircuitPaused()) {
+            Log.w(TAG, "recovery circuit is open; skipping $action")
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         when (intent?.action) {
             ACTION_START -> begin(intent.getStringExtra(EXTRA_GOAL).orEmpty(), intent.getStringExtra(EXTRA_CONVERSATION),
                 messageId = intent.getStringExtra(EXTRA_MESSAGE_ID))
@@ -1199,6 +1210,8 @@ class TaskService : Service() {
     }
 
     companion object {
+        /** 自动拉起的入口:恢复熔断暂停期间跳过,用户自己点开始的不在名单里。 */
+        private val AUTO_START_ACTIONS = setOf(ACTION_START_TRIGGER, ACTION_START_WORKFLOW)
         /** 建通知频道;重复建没有副作用。App 启动时的恢复也要用,所以不依赖服务实例。 */
         internal fun ensureChannels(context: Context) {
             val nm = context.getSystemService(NotificationManager::class.java)

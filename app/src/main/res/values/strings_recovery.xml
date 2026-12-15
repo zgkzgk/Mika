@@ -21,4 +21,7 @@
     <string name="rec_not_recovered">Couldn’t reconnect automatically at the last startup. Make sure you’re on trusted Wi-Fi with Wireless debugging on, and Mika will connect.</string>
     <string name="rec_needs_pairing">Only works after pairing Wireless debugging. The helper was started with the USB command, so run the command again after a phone restart.</string>
     <string name="rec_shizuku_no_wireless">Wireless debugging isn’t used while Shizuku is selected. Mika reconnects through Shizuku once Shizuku is running.</string>
+    <string name="rec_circuit_title">Automatic recovery paused</string>
+    <string name="rec_circuit_body">Mika restarted abnormally 3 times within 10 minutes, so it won’t launch itself, repair accessibility or turn on wireless debugging for the next %1$d min. You can resume now.</string>
+    <string name="rec_circuit_resume">Resume now</string>
 </resources>

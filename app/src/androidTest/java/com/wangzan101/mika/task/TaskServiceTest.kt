@@ -129,11 +129,11 @@ class TaskServiceTest {
         sh("dumpsys power").lines().map { it.trim() }.firstOrNull { "'Mika:task'" in it }
 
     /**
-     * 产品路径上回答不另请核查(任务以 reviewFinalAnswer = false 运行):模型给的回答原样交出,结局是办成、未经核查;
-     * 主模型和轻量模型都收不到核查请求。核查本身的规则由核心的单元测试管。
+     * 产品路径的核查标注档(默认开):字面核对发现对不上的值只标出来,回答照常交出、不退回重答;
+     * 没配核查模型时不会额外发核查请求。核查本身的规则由核心的单元测试管。
      */
     @Test
-    fun answerHandedOverWithoutReview() {
+    fun answerHandedOverWithAnnotationsInsteadOfBlocking() {
         val lightChecks = AtomicInteger()
         testTasks.lightModelFactory = { _, _ ->
             object : ChatModel {
@@ -154,7 +154,7 @@ class TaskServiceTest {
         assertEquals(2, model.awaitCall().number)
         model.answer("电量是 9731 毫安时")
         val end = pollUntil(15_000) { DeviceTaskState.state.value.takeIf { !it.running() } }
-        assertTrue("$end", end is TaskState.Succeeded && end.answer == "电量是 9731 毫安时" && !end.reviewed && end.unconfirmed.isEmpty())
+        assertTrue("$end", end is TaskState.Succeeded && end.answer == "电量是 9731 毫安时" && end.reviewed && end.unconfirmed.isNotEmpty())
         assertEquals(0, lightChecks.get())
         assertEquals(0, model.verifierRequests.get())
         pollUntil(10_000) { DeviceTaskState.busy.value.takeIf { !it } }

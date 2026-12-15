@@ -86,6 +86,39 @@ adb -s <设备> shell am instrument -w \
 - 结果在 App 外部文件目录 `eval/<运行名>/`:`summary.md`(含「运行小结」一节:第一次反馈、来回次数、模型 / 读屏 / 操作 / 其他的时间去向,逐题一行)、`scores.jsonl`(含回答全文,每题带 `metrics`)、`metrics.json`(每题的运行小结 `RunMetrics`)、`<id>/run/`(完整运行记录)。拉到仓库以外的地方看;结果不提交进仓库,汇总里引用时不放回答全文、截图、设备序列号和本机路径。
 - 写类题造出来的数据带标记,汇总末尾列出,人工清理。
 
+## 一键运行与对比(0.2.0 起)
+
+`tools/eval/mika_eval.py` 封装上面的 `am instrument` 和拉结果:
+
+```sh
+# 跑调优池,结果拉到 eval-results/v0.2.0-tune,输出 summary.md / report.json
+python3 tools/eval/mika_eval.py run --device <序列号> --pool tune --name v0.2.0-tune \
+  --against eval-results/v0.1.50-tune
+
+# 只汇总已有结果,或单独对比两版
+python3 tools/eval/mika_eval.py report --dir eval-results/v0.2.0-tune
+python3 tools/eval/mika_eval.py compare --current eval-results/v0.2.0-tune --previous eval-results/v0.1.50-tune
+```
+
+汇总里有成功率、成本(DeepSeek 报价的区间;给了 `--price-in/--price-out/--price-cached` 时另算估算值)
+和失败分类;`compare` 逐题列出通过/未过变化和失败类别变化。`--annotations off` 对应
+`-e evalAnnotations off`,基线 B 用同一构建、关闭核查标注跑。
+
+## 基线 B
+
+`eval/baseline/devices.json` 是固定的 6 台设备清单,`eval/baseline/baseline-b.record.md` 是记录模板。
+采集前把序列号填进清单,然后:
+
+```sh
+python3 tools/eval/mika_eval.py baseline --devices eval/baseline/devices.json --execute
+```
+
+没有真机时只生成计划和记录模板,不运行任何评测,也不填估算数字:
+
+```sh
+python3 tools/eval/mika_eval.py baseline --devices eval/baseline/devices.json --plan
+```
+
 ## 怎么人工改判
 
 评测器只给初判。人看 `<id>/run/` 里的运行记录后可改判,改判写在汇总末尾「人工改判」一节,每条写:题 id、原判 → 新判、证据(引用读屏文字或最终回答的原文)。

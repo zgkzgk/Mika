@@ -29,4 +29,6 @@
     <string name="dev_screen_tables_sub">Saat layar pertama kali dibaca, kirim kolom untuk bidang berulang. Referensi elemen dan pohon lengkap tetap tersedia.</string>
     <string name="dev_device_files">Impor file perangkat</string>
     <string name="dev_device_files_sub">Izinkan Mika menyalin file dari penyimpanan bersama perangkat ke ruang kerja. Perubahan berlaku untuk tugas baru.</string>
+    <string name="dev_verify_annotations">Tanda verifikasi</string>
+    <string name="dev_verify_annotations_sub">Tandai angka, nominal, tanggal, dan kutipan dalam jawaban sebagai terverifikasi, tidak cocok, atau belum terverifikasi; jawaban tidak pernah ditahan.</string>
 </resources>
